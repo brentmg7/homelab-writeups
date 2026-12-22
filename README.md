@@ -1,0 +1,7 @@
+# Homelab & Troubleshooting Write-ups
+
+Notes from diagnosing and fixing things on my own hardware and lab setup. Each write-up covers the symptom, what I tested, what turned out to be wrong, and what I learned.
+
+| Write-up | Topic |
+|---|---|
+| [ThinkPad T480: "External battery won't discharge"](thinkpad-t480-dual-battery/) | Laptop hardware, embedded-controller behaviour, Linux power management |
