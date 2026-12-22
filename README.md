@@ -4,5 +4,6 @@ Notes from diagnosing and fixing things on my own hardware and lab setup. Each w
 
 | Write-up | Topic |
 |---|---|
+| [Homelab overview](homelab-overview/) | UniFi network, VLAN segmentation, WireGuard, self-hosting, virtualization (living document) |
 | [ThinkPad T480: "External battery won't discharge"](thinkpad-t480-dual-battery/) | Laptop hardware, embedded-controller behaviour, Linux power management |
 | [Running a family trip like an incident](ics-multi-agent-trip-planning/) | Multi-agent AI workflow (Claude Code), Incident Command System structure |
