@@ -131,7 +131,7 @@ They live on the gaming VLAN, isolated from personal devices.
 
 ## Backups: known gap
 
-There is **no backup system in place yet**, and that's the lab's biggest open risk, especially for the Immich photo library, which holds irreplaceable data. Options under consideration:
+There is **no automated backup system yet**, and that's the lab's biggest open risk. As a stopgap, I made a **manual one-off backup of the Immich photo library** (Dec 2026), which covers the most irreplaceable data until a proper system is in place. Options under consideration:
 
 - **UniFi UNAS 2:** fits the existing stack and rack, with centralised storage and scheduled backups.
 - **Lower-cost route:** a dedicated backup drive inside one of the PCs, copied regularly to an external drive and/or optical media (DVD/Blu-ray) for an offline copy.
