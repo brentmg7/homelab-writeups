@@ -51,26 +51,33 @@ USW Pro 8 PoE    USW Ultra          3× Flex Mini
 
 ## Network segmentation
 
-On top of the default network there are **three VLANs**, each with a different trust level. Firewall rules allow only the traffic each segment needs:
+On top of the default network there are **three VLANs**, split by role and trust:
 
-| Segment | Trust | What lives there |
+| Segment | What lives there | Why |
 |---|---|---|
-| Default / management | High | Network gear management |
-| Trusted | High | Personal computers and phones |
-| IoT / media | Low | Smart-home devices, consoles, TVs, printer |
-| Cameras / isolated | Lowest | Cameras and devices that should never start connections to the rest of the network |
+| Default (management) | All UniFi infrastructure: gateway, switches, APs, cameras, UPS | Keeps network management apart from everything that uses the network |
+| Personal / work | Daily-use personal and work computers | The most trusted devices, kept away from consoles and IoT |
+| Gaming | All consoles and gaming devices | Online gaming often needs open NAT. A **DMZ is configured for this VLAN but stays disabled** unless a specific game or session needs it, so the exposure is temporary and limited to devices that hold no personal data |
+| IoT | Smart-home and other IoT devices | Low-trust devices with closed firmware, isolated from personal data |
 
-> Segment names and placement here are generalised. Real subnets, VLAN IDs and firewall rules aren't published.
+> Real subnets, VLAN IDs and firewall rules aren't published.
 
-## Remote access
+## Remote access: VPN instead of port forwarding
 
-A **WireGuard VPN server** runs on the gateway. Remote devices connect over the VPN to reach self-hosted services and server data, so **no service ports are exposed directly to the internet**.
+Instead of opening a port for each service (Plex, Immich, file shares), all remote access goes through a **WireGuard VPN hosted on the gateway**:
+
+- The gateway is the WireGuard server. Each device that needs remote access (phones, laptops, the travel router) is **registered as a client with its own key pair**.
+- A registered client builds an encrypted tunnel home and then reaches services as if it were on the LAN.
+- The only thing listening on the internet is the WireGuard endpoint itself. **There are no per-service port forwards**, and WireGuard doesn't respond to unauthenticated packets, so the open port doesn't advertise itself to scanners.
+- Access can be removed per device by revoking that client's key, without affecting anyone else.
+
+The trade-off: every remote user needs a WireGuard client set up on their device. For a household, that's a fair price for not exposing services publicly.
 
 ## Self-hosted services
 
 | Service | Host | How it runs |
 |---|---|---|
-| **Home Assistant** | Mini PC | Home automation hub |
+| **Home Assistant** | Mini PC (Ubuntu) | Home automation hub. Started on Home Assistant OS, then moved to Ubuntu for more control over the host |
 | **MagicMirror²** | Same mini PC | Information dashboard |
 | **Plex** | Windows 11 mini PC | Native install, media server |
 | **Immich** | Custom-built gaming PC | Docker Desktop, self-hosted photo/video library (Google Photos alternative) |
@@ -86,7 +93,8 @@ Also on the network: a **Brother MFC** network printer (print/scan) shared acros
 | MacBook Air (M1) | macOS | Portable / secondary |
 | HP laptop | Linux Mint | Family daily driver, set up and supported by me |
 | Custom gaming PC | Windows 11 | Gaming + Immich host |
-| Mini PCs (×2) | Linux / Windows 11 | Service hosts (see above) |
+| Mini PC | Ubuntu | Home Assistant + MagicMirror² |
+| Mini PC | Windows 11 | Plex |
 
 I've run **Ubuntu, Debian, Linux Mint and Omarchy** natively over time, as well as Windows and macOS. Moving a non-technical family member to Linux Mint as a daily driver was a useful exercise in choosing a distro for its user and keeping support easy.
 
@@ -105,7 +113,7 @@ I've set up Claude (Anthropic's AI assistant) as an admin aid:
 - **Network review:** with access to the UniFi network configuration, it identifies misconfigurations, weaknesses and possible hardening.
 - **Windows SSH:** OpenSSH on the Windows hosts, so the assistant can run diagnostics remotely from Linux.
 
-I keep a person in the loop for every change. Related write-up: [Running a family trip like an incident](../ics-multi-agent-trip-planning/), on structuring AI agents with clear authority limits.
+Autonomy is **tiered and explicit**. I define the areas where Claude may act on its own (e.g. read-only review, diagnostics) and the areas that need my approval first (e.g. configuration changes). The boundaries are revised as workflows mature: I widen them where a task has proven reliable, and adjust the protocols and directives when something needs tightening. Related write-up: [Running a family trip like an incident](../ics-multi-agent-trip-planning/), on structuring AI agents with clear authority limits.
 
 ## Gaming and retro integration
 
@@ -114,15 +122,24 @@ Consoles from four decades are networked where they support it and adapted to mo
 - **Current:** PS5, Xbox Series X, Nintendo Switch 2, Switch OLED, Switch, Steam Deck
 - **Older / retro:** PS3, Wii U, Wii, N64, SNES
 
-They live on the low-trust segment, isolated from personal devices and servers.
+They live on the gaming VLAN, isolated from personal devices.
 
 ## Lessons and related write-ups
 
 - [ThinkPad T480 dual-battery investigation](../thinkpad-t480-dual-battery/): ruling out OS, firmware and hardware in order.
 - Dock and dual-monitor troubleshooting *(write-up planned)*: a second 144 Hz display stuck at 720p turned out to be the dock link running out of bandwidth, not a display or port problem.
 
+## Backups: known gap
+
+There is **no backup system in place yet**, and that's the lab's biggest open risk, especially for the Immich photo library, which holds irreplaceable data. Options under consideration:
+
+- **UniFi UNAS 2:** fits the existing stack and rack, with centralised storage and scheduled backups.
+- **Lower-cost route:** a dedicated backup drive inside one of the PCs, copied regularly to an external drive and/or optical media (DVD/Blu-ray) for an offline copy.
+
+Whichever route I take, the target is **3-2-1**: three copies, on two kinds of storage, with one kept off-site or offline.
+
 ## Roadmap
 
+- [ ] **Backups:** choose UNAS 2 vs. internal drive + external/optical, then cover Immich, Home Assistant and Plex metadata (3-2-1)
 - [ ] Isolated lab VLAN for the Kali VM and vulnerable practice targets
-- [ ] Documented backup strategy for Immich and Home Assistant (3-2-1)
 - [ ] Network diagram exported from the UniFi topology view
